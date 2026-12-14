@@ -441,7 +441,7 @@ addEventListener('error',e=>{const box=$('err');if(box)box.textContent='خطا: 
 if(typeof THREE==='undefined'){$('msg').textContent='بارگذاری Three.js ناموفق بود. اتصال اینترنت را بررسی و صفحه را دوباره باز کنید.';$('start').style.display='none';return}
 const T=THREE,PI=Math.PI;
 let S={x:0,z:-6.5,money:3000,owned:[0,3],sel:0,col:0,q:3,sens:1,ui:1,time:9,mist:0,mi:0};
-const USER=window.__USER||null,SKEY='todaran1'+(USER?'_'+USER.id:''),SKEY_BACKUP=SKEY+'_backup';
+const USER=window.__USER||null;window.TODARAN_PLAYER_NAME=String(USER&&USER.n||window.TODARAN_PLAYER_NAME||'بازیکن').slice(0,32);const SKEY='todaran1'+(USER?'_'+USER.id:''),SKEY_BACKUP=SKEY+'_backup';
 // بازیابی امن ذخیره: فایل خراب یا ناقص باعث از دست رفتن کل اطلاعات نشود.
 const readSave=(key)=>{try{const raw=localStorage.getItem(key);if(!raw)return null;const value=JSON.parse(raw);return value&&typeof value==='object'&&!Array.isArray(value)?value:null}catch(e){return null}};
 const primarySave=readSave(SKEY),backupSave=readSave(SKEY_BACKUP),legacySave=USER&&USER.a?readSave('todaran1'):null;
@@ -6090,20 +6090,20 @@ const old=T.phApp;T.phApp=function(a){old(a);if(a==='home')setTimeout(appHome,0)
  socket.on("chat",m=>{const d=document.createElement("div");d.textContent=safeName(m.name)+": "+String(m.text||"").slice(0,180);$("todaran-chat-log").appendChild(d);$("todaran-chat-log").scrollTop=99999});
  $("todaran-chat-form").addEventListener("submit",e=>{e.preventDefault();const input=$("todaran-chat-input"),v=input.value.trim();if(v){socket.emit("chat",{text:v});input.value=""}});
  // ارسال موقعیت واقعی کاراکتر یا رانندهٔ خودرو؛ رندر بازیکنان دیگر در همان صحنه سه‌بعدی
- let lastSend=0;
+ let lastSend=0,lastFrame=performance.now();
  function sendState(now){
+  const frameDt=Math.min(.05,Math.max(.001,(now-lastFrame)/1000));lastFrame=now;
   const b=window.__todaranBridge;
   if(socket.connected&&b&&b.started&&now-lastSend>100){
    const q=b.vehicle||b.player;
    if(q&&Number.isFinite(q.x)&&Number.isFinite(q.z)){
-    socket.emit("playerState",{x:q.x,z:q.z,rotation:b.vehicle?b.vehicle.hd:(b.player.rot||0),vehicle:!!b.vehicle,name:"بازیکن"});
+    socket.emit("playerState",{x:q.x,z:q.z,rotation:b.vehicle?b.vehicle.hd:(b.player.rot||0),vehicle:!!b.vehicle,name:safeName(window.TODARAN_PLAYER_NAME||"بازیکن")});
     lastSend=now;
    }
   }
   for(const r of remotes.values()){
-   const dt=Math.min(.05,Math.max(.001,(now-r.last)/1000));
-   r.x+=(r.tx-r.x)*Math.min(1,dt*12);r.z+=(r.tz-r.z)*Math.min(1,dt*12);
-   const da=Math.atan2(Math.sin(r.trot-r.rot),Math.cos(r.trot-r.rot));r.rot+=da*Math.min(1,dt*12);
+   r.x+=(r.tx-r.x)*Math.min(1,frameDt*12);r.z+=(r.tz-r.z)*Math.min(1,frameDt*12);
+   const da=Math.atan2(Math.sin(r.trot-r.rot),Math.cos(r.trot-r.rot));r.rot+=da*Math.min(1,frameDt*12);
    const b=window.__todaranBridge;if(b){r.h.g.position.set(r.x,b.ground(r.x,r.z),r.z);r.h.g.rotation.y=r.rot;r.phase+=dt*5;try{b.gait(r.h,r.phase,Math.min(1,Math.hypot(r.tx-r.x,r.tz-r.z)*2),false,false,false,dt)}catch(e){}}
   }
   requestAnimationFrame(sendState);
