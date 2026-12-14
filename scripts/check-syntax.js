@@ -21,12 +21,12 @@ for (const file of files) {
   checked++;
 }
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-const pattern = /<script\\b([^>]*)>([\\s\\S]*?)<\\/script\\s*>/gi;
+const pattern = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
 let match;
 let inline = 0;
 while ((match = pattern.exec(html))) {
   const attrs = match[1] || "";
-  if (/\\bsrc\\s*=/.test(attrs) || /\\btype\\s*=\\s*["'](?:module|importmap)["']/i.test(attrs)) continue;
+  if (/\bsrc\s*=/.test(attrs) || /\btype\s*=\s*["'](?:module|importmap)["']/i.test(attrs)) continue;
   const source = match[2].trim();
   if (!source) continue;
   new vm.Script(source, { filename: "index.html:inline-script-" + (++inline) });
