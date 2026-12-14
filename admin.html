@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f4f6ff"><title>مدیریت توداران</title>
+<style>
+:root{color-scheme:dark;--bg:#080d1c;--panel:#111b31;--line:#263958;--cyan:#28d7dc;--muted:#9aabc5;--green:#4ade9b;--red:#ff667d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#142a4c 0,transparent 42%),var(--bg);color:#edf5ff;font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+.wrap{max-width:1120px;margin:auto;padding:24px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}.brand{font-size:23px;font-weight:bold}.brand small{display:block;color:var(--muted);font-size:12px;margin-top:8px;font-weight:normal}
+button,input,textarea{font:inherit}button{border:1px solid #315174;background:#183052;color:#fff;border-radius:12px;padding:11px 16px;cursor:pointer}button.primary{background:#13aeb8;color:#04141b;border:0;font-weight:bold}button.danger{border-color:#853b50;background:#3a1b2b}button:disabled{opacity:.5;cursor:wait}
+.panel{background:linear-gradient(145deg,#14223b,#0d1629);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 12px 36px #0004}.login{max-width:420px;margin:12vh auto}.login h1{margin-top:0}label{display:block;color:var(--muted);font-size:13px;margin:14px 0 8px}input,textarea{width:100%;border:1px solid #304565;background:#080f1e;color:#fff;border-radius:11px;padding:13px;outline:none}input:focus,textarea:focus{border-color:var(--cyan)}.error{color:#ff8b9e;min-height:22px;font-size:13px;margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}.stat b{font-size:27px;display:block;margin-top:10px}.muted{color:var(--muted);font-size:13px}.layout{display:grid;grid-template-columns:1fr 1fr;gap:16px}.section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.section-title h2{font-size:17px;margin:0}.list{max-height:320px;overflow:auto}.item{padding:10px 0;border-bottom:1px solid #243650;font-size:13px;overflow-wrap:anywhere}.item:last-child{border:0}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-left:7px}.log-error{color:#ff8497}.log-warn{color:#ffd27b}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.hidden{display:none!important}.full{grid-column:1/-1}.note{color:var(--muted);font-size:12px;line-height:1.9}
+@media(max-width:760px){.wrap{padding:14px}.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.brand{font-size:19px}.panel{padding:15px}}
+
+/* TODARAN NEON LIGHT / GLASS UI */
+:root{color-scheme:light;--bg:#f4f6ff;--panel:rgba(255,255,255,.82);--line:#dfe3f7;--cyan:#6d28d9;--muted:#667085;--green:#16a34a;--red:#e11d48}
+body{background:radial-gradient(ellipse at 82% 0%,#e6d9ff 0,transparent 34%),radial-gradient(ellipse at 12% 20%,#dceeff 0,transparent 30%),linear-gradient(135deg,#fbfcff,#edf1ff);color:#17152b;font-family:Tahoma,Arial,sans-serif}
+.wrap{max-width:1600px;padding:18px;min-height:100vh}
+#dashboard{display:grid;grid-template-columns:258px minmax(0,1fr);gap:18px;align-items:start}
+.neon-sidebar{position:sticky;top:14px;min-height:calc(100vh - 28px);padding:18px 14px;border:1px solid #e3defa;border-radius:26px;background:rgba(255,255,255,.76);backdrop-filter:blur(18px);box-shadow:0 18px 50px #7765bd20}
+.neon-logo{text-align:center;font-size:25px;font-weight:1000;letter-spacing:1px;color:#27134e;text-shadow:0 2px 0 #fff;margin:6px 0 22px}
+.neon-logo span{display:block;color:#8b21ec;font-size:27px;font-style:italic}
+.neon-side-label{font-size:11px;color:#8a819f;padding:8px 10px 5px}
+.neon-nav{width:100%;display:flex;align-items:center;gap:10px;text-align:right;margin:5px 0;padding:12px 11px;border:1px solid transparent;border-radius:15px;background:transparent;color:#33294a;font-weight:700;box-shadow:none}
+.neon-nav .ni{width:27px;text-align:center;font-size:19px;color:#7c2ce8}
+.neon-nav.active,.neon-nav:hover{background:linear-gradient(100deg,#f3e7ff,#fff 72%);border-color:#d8b8ff;box-shadow:0 5px 20px #9d4edd24;color:#6414c4}
+.neon-side-foot{margin-top:22px;padding:12px;border:1px solid #dfe5ff;border-radius:16px;text-align:center;color:#536078;font-size:12px;background:linear-gradient(120deg,#fff,#f3f5ff)}
+.main-content{min-width:0}
+.top{padding:10px 4px 16px;margin:0 0 12px;border-bottom:1px solid #e3e5f2}
+.brand{font-size:22px;color:#21143f}.brand small{color:#7d7890}
+.toolbar{gap:8px}
+button{border:1px solid #ddd7f3;background:linear-gradient(135deg,#fff,#f3f4ff);color:#30244d;border-radius:13px;padding:10px 14px;box-shadow:0 4px 12px #6450a012}
+button.primary,.neon-primary{background:linear-gradient(110deg,#8b2cf5,#5b35e8);color:#fff;border:0;box-shadow:0 7px 20px #8b2cf54a;font-weight:800}
+button.danger{background:#fff1f4;color:#be123c;border-color:#fecdd3}
+.panel{background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(247,248,255,.82));border:1px solid #e1e2f2;border-radius:21px;padding:19px;box-shadow:0 10px 30px #6b62a51a,inset 0 1px 0 #fff;backdrop-filter:blur(12px)}
+.grid{gap:14px}.stat{position:relative;overflow:hidden}.stat:after{content:"";position:absolute;inset:auto -25px -50px auto;width:110px;height:110px;border-radius:50%;background:#a78bfa20;filter:blur(4px)}
+.stat b{color:#271449;font-size:29px}
+.muted,.note{color:#77758d}
+.layout{display:none}
+.item{border-color:#eceaf5;color:#2c2540}
+input,textarea,select{background:#fff;color:#231b38;border:1px solid #d9d5ea;border-radius:12px}
+input:focus,textarea:focus{border-color:#9333ea;box-shadow:0 0 0 3px #9333ea18}
+.section-title h2{color:#28174b}
+.folder-hero{position:relative;overflow:hidden;min-height:190px;padding:28px 30px;margin:8px 0 17px;border-radius:26px;color:white;background:radial-gradient(circle at 75% 30%,#a855f7 0,transparent 26%),linear-gradient(110deg,#22104c,#402078 52%,#172c64);box-shadow:0 18px 38px #49228b35}
+.folder-hero:after{content:"♛";position:absolute;left:34px;top:-35px;font-size:190px;line-height:1;color:#ffffff12}
+.folder-hero h2{font-size:30px;margin:0 0 8px;position:relative;z-index:1}.folder-hero p{margin:0;color:#e8dcff;position:relative;z-index:1}
+.folder-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.folder-card{min-height:132px;text-align:right;padding:18px;border:1px solid #e0d9f4;border-radius:21px;background:linear-gradient(145deg,#fff,#f5f2ff);box-shadow:0 9px 24px #5e4b9017;color:#281844;display:flex;flex-direction:column;justify-content:space-between;transition:transform .18s,box-shadow .18s}
+.folder-card:hover{transform:translateY(-3px);box-shadow:0 14px 28px #8148c52b;border-color:#c9a7f5}
+.folder-card .fi{font-size:26px;color:#8229e8}.folder-card b{font-size:15px}.folder-card small{color:#88829a}
+.folder-page{display:none;animation:folderIn .22s ease}.folder-page.active{display:block}
+.folder-page-head{display:flex;align-items:center;gap:12px;margin:8px 0 16px}
+.folder-page-head h2{margin:0;color:#29154d;font-size:21px;flex:1}
+.folder-back{background:#fff;color:#6423b9;border-color:#e2d4f8}
+#lastUpdated{color:#858198}
+@keyframes folderIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@media(max-width:900px){#dashboard{grid-template-columns:1fr}.neon-sidebar{position:relative;min-height:0;top:auto}.neon-navwrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}.neon-side-foot{display:none}.folder-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.wrap{padding:10px}.neon-sidebar{padding:12px}.neon-navwrap{grid-template-columns:1fr 1fr}.neon-nav{font-size:12px;padding:10px 7px}.folder-grid{grid-template-columns:1fr 1fr;gap:9px}.folder-card{min-height:118px;padding:13px}.top{align-items:flex-start}.brand{font-size:18px}.folder-hero{min-height:150px;padding:22px}.folder-hero h2{font-size:23px}}
+</style></head><body><main class="wrap">
+<section id="login" class="panel login"><div class="brand">🎮 توداران <span style="color:var(--cyan)">NEON</span><small>پنل امن مدیریت بازی</small></div><h1>ورود مدیر</h1><form id="loginForm"><label for="password">رمز عبور مدیریت</label><input id="password" type="password" autocomplete="current-password" required placeholder="رمز مدیر را وارد کن"><p class="error" id="loginError"></p><button class="primary" style="width:100%" id="loginBtn">ورود به پنل</button></form><p class="note">این پنل فقط با رمز تنظیم‌شده در متغیر ADMIN_PASSWORD سرور قابل ورود است.</p></section>
+<section id="dashboard" class="hidden">
+<header class="top"><div class="brand">🎮 مدیریت توداران<small>داشبورد بازی و سرور آنلاین</small></div><div class="toolbar"><button id="opsLink" class="primary" onclick="location.href='/admin/ops'">نمودارها و گزارش هفتگی</button><button id="refresh">بروزرسانی</button><button id="logout" class="danger">خروج</button></div></header>
+<div class="grid">
+<div class="panel stat"><span class="muted">بازیکنان آنلاین</span><b id="online">—</b></div>
+<div class="panel stat"><span class="muted">وضعیت دیتابیس</span><b id="database" style="font-size:19px">—</b></div>
+<div class="panel stat"><span class="muted">مدت فعالیت سرور</span><b id="uptime" style="font-size:19px">—</b></div>
+<div class="panel stat"><span class="muted">حالت بازی</span><b id="mode" style="font-size:19px">—</b></div>
+</div>
+<div class="layout">
+<section class="panel"><div class="section-title"><h2>بازیکنان متصل</h2><span class="muted" id="playerCount">۰ نفر</span></div><div class="list" id="players">در حال دریافت...</div></section>
+<section class="panel"><div class="section-title"><h2>ابزار مدیریت</h2></div><label for="announcement">پیام عمومی برای بازیکنان</label><textarea id="announcement" rows="3" maxlength="180" placeholder="پیام مدیر..."></textarea><button class="primary" id="sendAnnouncement" style="margin-top:10px">ارسال پیام</button><hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><div class="section-title"><div><b>حالت تعمیرات</b><div class="muted">وضعیت تعمیرات را برای بازی اعلام می‌کند.</div></div><button id="maintenance">—</button></div><p class="note">این کلید فعلاً وضعیت تعمیرات را به کلاینت‌ها اعلام می‌کند؛ اتصال بازیکنان را مسدود نمی‌کند.</p></section>
+<section class="panel full"><div class="section-title"><h2>درخواست‌های بازیکنان</h2><button id="requestRefresh">بروزرسانی</button></div><div class="toolbar" id="requestTabs" style="margin-bottom:14px"><button data-type="coins" class="primary">🪙 خرید سکه</button><button data-type="vip">👑 اشتراک VIP</button><button data-type="bot">🤖 درخواست بات</button></div><div class="list" id="requestList">در حال دریافت درخواست‌ها...</div></section>
+<section class="panel full"><div class="section-title"><h2>آمار و اقتصاد بازی</h2><button id="analyticsRefresh">بروزرسانی آمار</button></div><div class="grid" style="margin:0"><div class="panel stat"><span class="muted">کل پروفایل‌ها</span><b id="totalProfiles">—</b></div><div class="panel stat"><span class="muted">مجموع پول بازیکنان</span><b id="totalMoney">—</b></div><div class="panel stat"><span class="muted">گزارش‌های باز</span><b id="openReports">—</b></div><div class="panel stat"><span class="muted">درخواست‌های در انتظار</span><b id="pendingRequests">—</b></div></div></section>
+<section class="panel full"><div class="section-title"><h2>مدیریت همه بازیکنان</h2><button id="playersRefresh">بروزرسانی</button></div><div class="toolbar"><input id="playerSearch" placeholder="جست‌وجو با شناسه یا نام بازیکن" style="flex:1;min-width:180px"><button id="playerSearchBtn" class="primary">جست‌وجو</button></div><div class="list" id="allPlayers">در حال دریافت...</div><p class="note">تغییر موجودی و VIP در پروفایل ذخیره می‌شود. مسدودسازی اتصال فعال همان حساب را قطع می‌کند.</p></section>
+<section class="panel full"><div class="section-title"><h2>کنترل زنده دنیای بازی</h2><button id="worldSave" class="primary">ذخیره و اعمال</button></div><div class="layout"><div><label for="worldTime">ساعت بازی (۰ تا ۲۴)</label><input id="worldTime" type="number" min="0" max="24" step="0.5" value="9"></div><div><label for="worldWeather">آب‌وهوا</label><select id="worldWeather"><option value="0">صاف</option><option value="1">باران</option><option value="2">برف</option><option value="3">طوفان</option><option value="4">خودکار</option></select></div></div><label for="eventTitle">عنوان رویداد همگانی</label><input id="eventTitle" maxlength="80" placeholder="مثلاً جشن محله"><label for="eventMessage">توضیحات رویداد</label><textarea id="eventMessage" rows="2" maxlength="180" placeholder="توضیح کوتاه رویداد"></textarea><label><input id="eventActive" type="checkbox" style="width:auto"> رویداد فعال باشد</label><p class="note">ساعت، آب‌وهوا و رویداد در سرور ذخیره و برای کلاینت‌های متصل منتشر می‌شوند.</p></section>
+<section class="panel full"><div class="section-title"><h2>قیمت‌گذاری فروشگاه خودرو</h2><button id="pricesSave" class="primary">ذخیره قیمت‌ها</button></div><p class="note">هر خط: شماره خودرو، قیمت جدید. شماره‌ها از صفر شروع می‌شوند.</p><textarea id="carPrices" rows="4" placeholder="0, 2500&#10;1, 5000"></textarea></section><section class="panel full"><div class="section-title"><h2>مدیریت نقاط نقشه</h2><button id="mapSave" class="primary">ذخیره نقاط</button></div><p class="note">هر خط: نام مکان، مختصات X، مختصات Z — حداکثر ۱۰۰ نقطه.</p><textarea id="mapPoints" rows="5" placeholder="میدان اصلی, 10, 20"></textarea></section>
+<section class="panel full"><div class="section-title"><h2>گزارش تخلف بازیکنان</h2><button id="reportsRefresh">بروزرسانی</button></div><div class="list" id="reportsList">در حال دریافت...</div></section>
+<section class="panel full"><div class="section-title"><h2>تاریخچه فعالیت مدیران</h2><button id="auditRefresh">بروزرسانی</button></div><div class="list" id="auditList">در حال دریافت...</div></section>
+<section class="panel full"><div class="section-title"><h2>پشتیبان‌گیری</h2><p class="note">پروفایل‌ها، درخواست‌ها، گزارش‌ها و تنظیمات جهان در فایل JSON قرار می‌گیرند.</p><button id="backupBtn" class="primary">دریافت نسخه پشتیبان JSON</button></section>
+<section class="panel full"><div class="section-title"><h2>گزارش‌ها و لاگ سرور</h2><span class="muted">۱۵۰ رویداد اخیر</span></div><div class="list" id="logs">در حال دریافت...</div></section>
+<section class="panel full"><div class="section-title"><h2>مدیریت زیرساخت</h2></div><p class="note">برای مشاهده لاگ‌های کامل Render، وضعیت Deploy، تنظیمات محیطی و راه‌اندازی مجدد سرویس از پنل رسمی استفاده کن.</p><a href="https://dashboard.render.com/web/srv-dbug9i88v5cc7390vjqg" target="_blank" rel="noopener" style="color:var(--cyan)">باز کردن پنل Render ↗</a></section>
+</div><p class="note" id="lastUpdated" style="text-align:center;margin:18px">—</p>
+</section></main>
+<script>
+const $=id=>document.getElementById(id);
+async function api(url,opts={}){const r=await fetch(url,{credentials:"same-origin",...opts,headers:{"Content-Type":"application/json",...(opts.headers||{})}});let d={};try{d=await r.json()}catch(e){}if(!r.ok)throw new Error(d.error||"خطا در ارتباط با سرور");return d}
+function showDashboard(){ $("login").classList.add("hidden");$("dashboard").classList.remove("hidden");refresh();loadRequests();loadAnalytics();loadPlayers();loadWorld();loadReports();loadAudit();if(!window.poller)window.poller=setInterval(()=>{refresh();loadRequests();loadAnalytics();loadPlayers();loadReports();loadAudit()},15000)}
+
+async function loadAnalytics(){try{const d=await api("/api/admin/analytics");$("totalProfiles").textContent=d.totalProfiles;$("totalMoney").textContent=Number(d.totalMoney).toLocaleString("fa-IR");$("openReports").textContent=d.reportsOpen;$("pendingRequests").textContent=d.requests.pending||0}catch(e){$("totalProfiles").textContent=e.message}}
+async function loadPlayers(){try{const q=$("playerSearch").value.trim(),d=await api("/api/admin/players?q="+encodeURIComponent(q));$("allPlayers").innerHTML=d.players.length?d.players.map(p=>'<div class="item"><b>'+esc(p.name||"بازیکن")+'</b> · '+(p.online?"🟢 آنلاین":"⚪ آفلاین")+'<div class="muted">شناسه: '+esc(p.id)+' · موجودی: '+Number(p.money||0).toLocaleString("fa-IR")+' · VIP: '+(p.vip?"فعال":"غیرفعال")+'</div><div class="toolbar"><button data-pid="'+esc(p.id)+'" data-money="'+Number(p.money||0)+'" data-act="add">+۱۰۰۰ سکه</button><button data-pid="'+esc(p.id)+'" data-act="set">تنظیم موجودی</button><button data-pid="'+esc(p.id)+'" data-vip="'+(p.vip?"1":"0")+'" data-act="vip">'+(p.vip?"لغو VIP":"فعال‌سازی VIP")+'</button><button data-pid="'+esc(p.id)+'" data-ban="'+(p.banned?"1":"0")+'" data-act="ban" class="danger">'+(p.banned?"رفع مسدودی":"مسدودسازی")+'</button></div></div>').join(""):'<div class="item muted">بازیکنی پیدا نشد.</div>'}catch(e){$("allPlayers").textContent=e.message}}
+async function loadWorld(){try{const d=await api("/api/admin/world"),w=d.world;$("worldTime").value=w.time;$("worldWeather").value=w.weather;$("eventTitle").value=w.event?.title||"";$("eventMessage").value=w.event?.message||"";$("eventActive").checked=!!w.event?.active;$("mapPoints").value=(w.mapPoints||[]).map(p=>p.name+", "+p.x+", "+p.z).join("\n");$("carPrices").value=Object.entries(w.prices||{}).map(([i,v])=>i+", "+v).join("\n")}catch(e){}}
+async function loadReports(){try{const d=await api("/api/admin/reports");$("reportsList").innerHTML=d.reports.length?d.reports.map(r=>'<div class="item"><b>'+esc(r.playerName)+' · گزارش #'+esc(r.id)+'</b><div class="muted">شناسه: '+esc(r.playerId)+' · '+esc(r.status)+' · '+new Date(r.createdAt).toLocaleString("fa-IR")+'</div><p>'+esc(r.detail)+'</p><div class="toolbar"><button data-rid="'+esc(r.id)+'" data-status="reviewed">بررسی شد</button><button data-rid="'+esc(r.id)+'" data-status="closed">بستن گزارش</button></div></div>').join(""):'<div class="item muted">گزارشی ثبت نشده است.</div>'}catch(e){$("reportsList").textContent=e.message}}
+async function loadAudit(){try{const d=await api("/api/admin/audit");$("auditList").innerHTML=d.audit.length?d.audit.map(x=>'<div class="item"><b>'+esc(x.action)+'</b><div class="muted">'+new Date(x.created_at).toLocaleString("fa-IR")+'</div><code>'+esc(JSON.stringify(x.detail))+'</code></div>').join(""):'<div class="item muted">هنوز فعالیتی ثبت نشده است.</div>'}catch(e){$("auditList").textContent=e.message}}
+
+function duration(ms){let s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h+" ساعت و "+m+" دقیقه"}
+async function refresh(){try{const [s,l]=await Promise.all([api("/api/admin/status"),api("/api/admin/logs")]);$("online").textContent=s.online;$("database").textContent=s.database==="connected"?"متصل":s.database==="not_configured"?"تنظیم‌نشده":"در دسترس نیست";$("uptime").textContent=duration(s.uptime);$("mode").textContent=s.maintenance?"تعمیرات":"فعال";$("mode").style.color=s.maintenance?"#ffd27b":"#4ade9b";$("maintenance").textContent=s.maintenance?"غیرفعال‌کردن تعمیرات":"فعال‌کردن تعمیرات";$("maintenance").className=s.maintenance?"":"primary";$("playerCount").textContent=s.players.length+" نفر";$("players").innerHTML=s.players.length?s.players.map(p=>'<div class="item"><span class="dot"></span><b>'+esc(p.name)+'</b> <span class="muted">'+(p.vehicle?"🚗 خودرو":"پیاده")+'</span><div class="muted">شناسه: '+esc(p.id)+'</div></div>').join(""):'<div class="item muted">فعلاً بازیکنی آنلاین نیست</div>';$("logs").innerHTML=l.logs.length?l.logs.map(x=>'<div class="item log-'+esc(x.level)+'"><span class="muted">'+new Date(x.at).toLocaleString("fa-IR")+'</span> · '+esc(x.level.toUpperCase())+' · '+esc(x.message)+'</div>').join(""):'<div class="item muted">لاگی ثبت نشده</div>';$("lastUpdated").textContent="آخرین بروزرسانی: "+new Date().toLocaleTimeString("fa-IR")}catch(e){if(e.message.includes("ورود"))logoutView()}}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function logoutView(){ $("dashboard").classList.add("hidden");$("login").classList.remove("hidden");if(window.poller){clearInterval(window.poller);window.poller=null}}
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;$("loginError").textContent="";try{await api("/api/admin/login",{method:"POST",body:JSON.stringify({password:$("password").value})});$("password").value="";showDashboard()}catch(e){$("loginError").textContent=e.message}finally{$("loginBtn").disabled=false}});
+$("logout").onclick=async()=>{try{await api("/api/admin/logout",{method:"POST",body:"{}"})}catch(e){}logoutView()};
+$("refresh").onclick=refresh;
+$("sendAnnouncement").onclick=async()=>{try{await api("/api/admin/announce",{method:"POST",body:JSON.stringify({text:$("announcement").value})});$("announcement").value="";alert("پیام ارسال شد")}catch(e){alert(e.message)}};
+$("maintenance").onclick=async()=>{try{const s=await api("/api/admin/status");await api("/api/admin/maintenance",{method:"POST",body:JSON.stringify({enabled:!s.maintenance})});refresh()}catch(e){alert(e.message)}};
+
+let activeRequestType="coins";
+const requestStatus={pending:"در انتظار بررسی",approved:"تأیید شده",rejected:"رد شده",completed:"انجام شده"};
+const requestTypeName={coins:"خرید سکه",vip:"اشتراک VIP",bot:"درخواست بات"};
+async function loadRequests(){try{const d=await api("/api/admin/requests?type="+encodeURIComponent(activeRequestType));$("requestList").innerHTML=d.requests.length?d.requests.map(x=>'<div class="item"><b>'+esc(x.playerName)+' · '+esc(requestTypeName[x.type]||x.type)+'</b><div class="muted">شناسه بازیکن: '+esc(x.playerId)+' · درخواست شماره '+esc(x.id)+' · '+esc(requestStatus[x.status]||x.status)+'</div><div style="margin:7px 0;white-space:pre-wrap">'+esc(x.detail)+'</div><div class="toolbar">'+(x.status!=="approved"?'<button data-request="'+esc(x.id)+'" data-status="approved">'+(x.type==="vip"?"تأیید و فعال‌سازی VIP":"تأیید")+"</button>'":'')+(x.status!=="rejected"?'<button class="danger" data-request="'+esc(x.id)+'" data-status="rejected">رد</button>':'')+((x.type!=="coins"&&x.status!=="completed"||x.type==="coins"&&x.status==="approved")?'<button class="primary" data-request="'+esc(x.id)+'" data-status="completed">ثبت انجام‌شدن</button>':'')+'</div></div>').join(""):'<div class="item muted">در این بخش هنوز درخواستی ثبت نشده است.</div>'}catch(e){$("requestList").textContent=e.message}}
+$("requestTabs").addEventListener("click",e=>{const b=e.target.closest("button[data-type]");if(!b)return;activeRequestType=b.dataset.type;document.querySelectorAll("#requestTabs button").forEach(x=>x.className=x===b?"primary":"");loadRequests()});
+$("requestList").addEventListener("click",async e=>{const b=e.target.closest("button[data-request]");if(!b)return;b.disabled=true;try{await api("/api/admin/requests/"+encodeURIComponent(b.dataset.request),{method:"PUT",body:JSON.stringify({status:b.dataset.status})});await loadRequests()}catch(err){alert(err.message);b.disabled=false}});
+$("requestRefresh").onclick=loadRequests;
+
+
+$("analyticsRefresh").onclick=loadAnalytics;$("playersRefresh").onclick=loadPlayers;$("playerSearchBtn").onclick=loadPlayers;$("playerSearch").addEventListener("keydown",e=>{if(e.key==="Enter")loadPlayers()});
+$("allPlayers").addEventListener("click",async e=>{const b=e.target.closest("button[data-pid]");if(!b)return;const id=b.dataset.pid,act=b.dataset.act;let body={};if(act==="add")body={money:Number(b.dataset.money)+1000};if(act==="set"){const v=prompt("موجودی جدید را وارد کن:");if(v===null)return;body={money:Number(v.replace(/,/g,""))}}if(act==="vip")body={vip:b.dataset.vip!=="1"};if(act==="ban")body={banned:b.dataset.ban!=="1"};b.disabled=true;try{await api("/api/admin/players/"+encodeURIComponent(id),{method:"PUT",body:JSON.stringify(body)});await loadPlayers();await loadAnalytics()}catch(e){alert(e.message)}finally{b.disabled=false}});
+$("worldSave").onclick=async()=>{try{await api("/api/admin/world",{method:"POST",body:JSON.stringify({time:Number($("worldTime").value),weather:Number($("worldWeather").value),event:{active:$("eventActive").checked,title:$("eventTitle").value,message:$("eventMessage").value}})});alert("تنظیمات ذخیره و به سرور ارسال شد")}catch(e){alert(e.message)}};
+$("pricesSave").onclick=async()=>{try{const prices={};$("carPrices").value.split(/\r?\n/).filter(Boolean).forEach(line=>{const p=line.split(",");prices[String(Number(p[0]))]=Number(p[1])});await api("/api/admin/world",{method:"POST",body:JSON.stringify({prices})});alert("قیمت‌ها ذخیره شدند")}catch(e){alert(e.message)}};
+$("mapSave").onclick=async()=>{try{const points=$("mapPoints").value.split(/\r?\n/).filter(Boolean).map(line=>{const v=line.split(",");return{name:(v[0]||"").trim(),x:Number(v[1]),z:Number(v[2])}});await api("/api/admin/map",{method:"POST",body:JSON.stringify({points})});alert("نقاط نقشه ذخیره شدند")}catch(e){alert(e.message)}};
+$("reportsRefresh").onclick=loadReports;$("auditRefresh").onclick=loadAudit;
+$("reportsList").addEventListener("click",async e=>{const b=e.target.closest("button[data-rid]");if(!b)return;try{await api("/api/admin/reports/"+encodeURIComponent(b.dataset.rid),{method:"PUT",body:JSON.stringify({status:b.dataset.status})});loadReports();loadAnalytics()}catch(e){alert(e.message)}});
+$("backupBtn").onclick=async()=>{try{const r=await fetch("/api/admin/backup",{credentials:"same-origin"});if(!r.ok)throw new Error("دریافت نسخه پشتیبان ناموفق بود");const blob=await r.blob(),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="todaran-backup.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(e){alert(e.message)}};
+
+api("/api/admin/me").then(showDashboard).catch(()=>{});
+</script>
+<script>
+(function(){
+const dash=document.getElementById('dashboard');if(!dash)return;
+const sections=[...dash.querySelectorAll('.layout > section')];
+const groups=[
+ {id:'game',name:'اطلاعات بازی',icon:'🎮',desc:'اطلاعات کلی، پیام‌ها و وضعیت بازی'},
+ {id:'players',name:'مدیریت بازیکنان',icon:'👥',desc:'بازیکنان آنلاین، پروفایل‌ها و درخواست‌ها'},
+ {id:'economy',name:'اقتصاد و فروشگاه',icon:'💎',desc:'آمار مالی، سکه‌ها و درخواست‌های خرید'},
+ {id:'vehicles',name:'ماشین‌ها و وسایل نقلیه',icon:'🚘',desc:'قیمت‌گذاری و مدیریت خودروها'},
+ {id:'world',name:'کنترل جهان بازی',icon:'🌐',desc:'آب‌وهوا، رویدادها و نقاط نقشه'},
+ {id:'security',name:'امنیت و گزارش‌ها',icon:'🛡️',desc:'گزارش تخلف و تاریخچه فعالیت مدیران'},
+ {id:'system',name:'سرور و زیرساخت',icon:'⚙️',desc:'لاگ‌ها، بکاپ و وضعیت زیرساخت'},
+ {id:'analytics',name:'نمودارها و آمار',icon:'📊',desc:'نمودار زنده و گزارش هفتگی',href:'/admin/ops'}
+];
+const classify=(s)=>{
+ const h=(s.querySelector('h2')?.textContent||'').trim();
+ if(h.includes('بازیکنان متصل')||h.includes('همه بازیکنان'))return 'players';
+ if(h.includes('درخواست‌های بازیکنان'))return 'economy';
+ if(h.includes('آمار و اقتصاد'))return 'economy';
+ if(h.includes('قیمت‌گذاری'))return 'vehicles';
+ if(h.includes('نقاط نقشه')||h.includes('کنترل زنده'))return 'world';
+ if(h.includes('تخلف')||h.includes('تاریخچه فعالیت'))return 'security';
+ if(h.includes('پشتیبان')||h.includes('لاگ سرور')||h.includes('زیرساخت'))return 'system';
+ return 'game';
+};
+const header=dash.querySelector('.top'),stats=dash.querySelector(':scope > .grid'),layout=dash.querySelector('.layout'),updated=document.getElementById('lastUpdated');
+const main=document.createElement('div');main.className='main-content';
+const side=document.createElement('aside');side.className='neon-sidebar';
+side.innerHTML='<div class="neon-logo">♛ TODARAN <span>NEON</span></div><div class="neon-side-label">منوی مدیریت</div><nav class="neon-navwrap"></nav><div class="neon-side-foot">✦ Todaran Neon v2.0<br>پنل مدیریت بازی</div>';
+const nav=side.querySelector('nav');
+const home=document.createElement('div');home.id='folderHome';
+home.innerHTML='<div class="folder-hero"><h2>TODARAN NEON</h2><p>مرکز فرماندهی و مدیریت بازی توداران نئون</p></div><div class="folder-grid"></div>';
+const pages=document.createElement('div');pages.id='folderPages';
+main.append(header,stats,home,pages,updated);dash.append(side,main);
+const grid=home.querySelector('.folder-grid');
+groups.forEach(g=>{
+ if(g.href){const a=document.createElement('a');a.href=g.href;a.className='folder-card';a.style.textDecoration='none';a.innerHTML='<span class="fi">'+g.icon+'</span><b>'+g.name+'</b><small>'+g.desc+'</small>';grid.append(a);return;}
+ const card=document.createElement('button');card.type='button';card.className='folder-card';card.innerHTML='<span class="fi">'+g.icon+'</span><b>'+g.name+'</b><small>'+g.desc+'</small>';card.addEventListener('click',()=>open(g.id));grid.append(card);
+ const n=document.createElement('button');n.type='button';n.className='neon-nav';n.dataset.folder=g.id;n.innerHTML='<span class="ni">'+g.icon+'</span><span>'+g.name+'</span>';n.addEventListener('click',()=>open(g.id));nav.append(n);
+ const page=document.createElement('section');page.className='folder-page';page.id='page-'+g.id;page.innerHTML='<div class="folder-page-head"><button class="folder-back" type="button">← بازگشت</button><h2>'+g.name+'</h2></div>';page.querySelector('button').addEventListener('click',goHome);pages.append(page);
+});
+sections.forEach(s=>{const id=classify(s),p=document.getElementById('page-'+id);if(p)p.append(s);});
+function goHome(){home.style.display='block';stats.style.display='grid';pages.querySelectorAll('.folder-page').forEach(p=>p.classList.remove('active'));nav.querySelectorAll('.neon-nav').forEach(n=>n.classList.remove('active'));header.querySelector('.brand').innerHTML='♛ مدیریت توداران <small>داشبورد بازی و سرور آنلاین</small>';}
+function open(id){home.style.display='none';stats.style.display='none';pages.querySelectorAll('.folder-page').forEach(p=>p.classList.toggle('active',p.id==='page-'+id));nav.querySelectorAll('.neon-nav').forEach(n=>n.classList.toggle('active',n.dataset.folder===id));const g=groups.find(x=>x.id===id);header.querySelector('.brand').innerHTML='TODARAN NEON <small>پنل مدیریت ← '+g.name+'</small>';window.scrollTo({top:0,behavior:'smooth'});}
+goHome();
+})();
+</script></body></html>

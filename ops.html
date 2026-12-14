@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>توداران · نمودارها، سلامت و گزارش هفتگی</title>
+<style>
+:root{--bg:#0b1117;--card:#121b24;--line:#223140;--tx:#e8f1f5;--m:#8fa3b0;--ac:#5eead4;--ok:#4ade80;--w:#fbbf24;--bad:#f87171;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#eef3f6;--card:#fff;--line:#d5e0e7;--tx:#10202b;--m:#5a6f7d;--ac:#0f766e;--ok:#15803d;--w:#b45309;--bad:#b91c1c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Vazirmatn,Tahoma,system-ui,sans-serif;font-size:14px;line-height:1.7}
+main{max-width:980px;margin:0 auto;padding:14px}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+h1{font-size:18px;margin:0;flex:1}
+a{color:var(--ac)}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+button,select{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px;cursor:pointer}
+button.on,button.pri{background:var(--ac);color:#06201c;border-color:var(--ac);font-weight:700}
+button:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.m{color:var(--m)}
+.big{font-size:26px;font-weight:800}
+.rw{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
+.rw:last-child{border:0}.rw>span:first-child,.rw>b{flex:1}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ok);flex:none}.dot.warn{background:var(--w)}.dot.bad{background:var(--bad)}
+.bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--ac)}
+.rev{display:flex;align-items:flex-end;gap:6px;height:140px;margin-top:8px}
+.rev div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:10px;color:var(--m)}
+.rev b{display:block;background:var(--ac);border-radius:6px 6px 0 0;margin:2px 0}
+.box{margin-top:12px}
+#auth{background:var(--card);border:1px solid var(--bad);border-radius:12px;padding:10px 14px;margin-bottom:12px}
+#msg{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 16px;border-radius:12px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw}
+section[hidden],#auth[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<header><h1>توداران · نمودارها، سلامت و گزارش هفتگی</h1><a href="/admin">بازگشت به پنل</a></header>
+<div id="auth" hidden>برای دیدن این صفحه ابتدا از <a href="/admin">صفحه ورود پنل</a> وارد شو، بعد دوباره این صفحه را باز کن.</div>
+<div class="tabs"><button data-t="charts" class="on">نمودارهای زنده</button><button data-t="health">سلامت بازی</button><button data-t="report">گزارش هفتگی</button></div>
+
+<section id="charts">
+ <div class="grid">
+  <div class="card"><span class="m">بازیکن آنلاین</span><div class="big" id="on">۰</div>
+   <svg viewBox="0 0 300 90" width="100%" height="130" preserveAspectRatio="none" role="img" aria-label="نمودار زنده بازیکنان آنلاین"><path id="ar" fill="var(--ac)" opacity=".15"/><polyline id="ln" fill="none" stroke="var(--ac)" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg></div>
+  <div class="card"><b>سکه فروخته‌شده در ۷ روز اخیر</b><div class="rev" id="rev"></div><div class="m" id="vipn"></div></div>
+ </div>
+ <div class="card box"><b>پرطرفدارترین ماشین‌ها</b><div id="cars"></div></div>
+</section>
+
+<section id="health" hidden>
+ <div class="card"><b>امتیاز سلامت کل: <span id="sc">—</span>٪</b><div class="bar"><i id="scb" style="width:0"></i></div></div>
+ <div class="card box" id="hi"></div>
+ <div class="card box"><b>آخرین خطاها</b><div id="he"></div></div>
+</section>
+
+<section id="report" hidden>
+ <div class="card"><b>ربات تلگرام</b><div id="bot" class="m"></div><p><button id="setup">فعال‌سازی ربات</button></p></div>
+ <div class="card box"><b>زمان‌بندی (به وقت تهران)</b>
+  <p><label><input type="checkbox" id="en"> ارسال خودکار فعال باشد</label></p>
+  <p><select id="day" aria-label="روز"></select> <select id="hr" aria-label="ساعت"></select> <button class="pri" id="save">ذخیره زمان‌بندی</button></p></div>
+ <div class="card box"><b>درخواست‌های منتظر تأیید</b><div id="pend"></div></div>
+ <div class="card box"><b>گیرنده‌های گزارش</b><div id="rec"></div><p><button class="pri" id="test">ارسال گزارش آزمایشی</button></p></div>
+</section>
+<div id="msg"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id),fa=n=>Number(n).toLocaleString('fa-IR');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cur='charts',st=null;
+function toast(t){const m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.opacity=0,2600)}
+async function api(path,body){
+ const r=await fetch(path,body===undefined?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ let j={};try{j=await r.json()}catch(e){}
+ if(r.status===401){$('auth').hidden=false;throw new Error('ورود مدیر لازم است')}
+ $('auth').hidden=true;
+ if(!r.ok)throw new Error(j.error||('خطا '+r.status));return j}
+function draw(s){
+ if(!s.length)return;const w=300,h=90,mx=Math.max(...s,1)*1.15,p=s.map((v,i)=>(i*w/Math.max(1,s.length-1)).toFixed(1)+','+(h-v/mx*h).toFixed(1));
+ if(p.length===1)p.push(w+','+p[0].split(',')[1]);
+ $('ln').setAttribute('points',p.join(' '));$('ar').setAttribute('d','M0,'+h+' L'+p.join(' L')+' L'+w+','+h+' Z')}
+async function charts(){
+ const j=await api('/api/admin/charts/live');$('on').textContent=fa(j.online);draw(j.series);
+ const mx=Math.max(1,...j.revenue.map(d=>d.coins));
+ $('rev').innerHTML=j.revenue.map(d=>'<div title="'+fa(d.coins)+' سکه، '+fa(d.vip)+' VIP"><span>'+fa(d.coins)+'</span><b style="height:'+Math.max(2,d.coins/mx*100)+'%"></b>'+esc(d.label)+'</div>').join('');
+ $('vipn').textContent='VIP تأییدشده در ۷ روز: '+fa(j.revenue.reduce((s,d)=>s+d.vip,0));
+ $('cars').innerHTML=j.cars.length?j.cars.map(c=>'<div style="margin-top:8px"><div class="rw" style="border:0;padding:0"><span>'+esc(c.name)+'</span><small class="m">'+fa(c.count)+' بازیکن</small></div><div class="bar"><i style="width:'+c.pct+'%"></i></div></div>').join(''):'<p class="m">هنوز داده‌ای نیست.</p>'}
+async function health(){
+ const j=await api('/api/admin/health');$('sc').textContent=fa(j.score);$('scb').style.width=j.score+'%';
+ $('hi').innerHTML=j.items.map(i=>'<div class="rw"><span class="dot '+(i.status==='ok'?'':i.status)+'"></span><b>'+esc(i.label)+'</b><span class="m">'+esc(i.detail)+'</span></div>').join('');
+ $('he').innerHTML=j.recentErrors.length?j.recentErrors.map(e=>'<div class="rw"><span>'+esc(e.message)+'</span><small class="m">'+new Date(e.at).toLocaleTimeString('fa-IR')+'</small></div>').join(''):'<p class="m">خطایی ثبت نشده.</p>'}
+async function report(){
+ const j=await api('/api/admin/report/settings');st=j;const s=j.settings;
+ $('bot').textContent=(j.botConfigured?'توکن ربات تنظیم شده است. ':'توکن ربات هنوز در Render تنظیم نشده. ')+(j.webhookSecretConfigured?'کلید امنیتی تنظیم شده است.':'کلید امنیتی (TELEGRAM_WEBHOOK_SECRET) تنظیم نشده.');
+ $('en').checked=s.enabled;
+ $('day').innerHTML=[6,0,1,2,3,4,5].map(d=>'<option value="'+d+'"'+(d===s.day?' selected':'')+'>'+esc(j.days[d])+'</option>').join('');
+ $('hr').innerHTML=Array.from({length:24},(_,h)=>'<option value="'+h+'"'+(h===s.hour?' selected':'')+'>'+fa(h)+':۰۰</option>').join('');
+ $('pend').innerHTML=s.pending.length?s.pending.map(p=>'<div class="rw"><b>'+esc(p.name)+'</b><button class="pri" data-a="approve" data-id="'+esc(p.chatId)+'">تأیید</button><button data-a="rejectPending" data-id="'+esc(p.chatId)+'">رد</button></div>').join(''):'<p class="m">درخواستی نیست. هر کس در ربات Start بزند اینجا می‌آید.</p>';
+ $('rec').innerHTML=s.recipients.length?s.recipients.map(r=>'<div class="rw"><label style="flex:1"><input type="checkbox" data-a="toggle" data-id="'+esc(r.chatId)+'"'+(r.enabled?' checked':'')+'> '+esc(r.name)+'</label><button data-a="remove" data-id="'+esc(r.chatId)+'">حذف</button></div>').join(''):'<p class="m">هنوز گیرنده‌ای نیست.</p>'}
+async function act(body,ok){try{await api('/api/admin/report/settings',body);if(ok)toast(ok);await report()}catch(e){toast(e.message)}}
+$('report').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='INPUT')return;const a=b.dataset.a,id=b.dataset.id;
+ if(a==='approve')act({approve:id},'گیرنده اضافه شد');else if(a==='rejectPending')act({rejectPending:id},'رد شد');else if(a==='remove')act({remove:id},'حذف شد')});
+$('report').addEventListener('change',e=>{const b=e.target;if(b.dataset&&b.dataset.a==='toggle')act({toggle:{chatId:b.dataset.id,enabled:b.checked}})});
+$('save').onclick=()=>act({enabled:$('en').checked,day:+$('day').value,hour:+$('hr').value},'زمان‌بندی ذخیره شد');
+$('setup').onclick=async()=>{try{await api('/api/admin/report/setup-bot',{});toast('ربات فعال شد')}catch(e){toast(e.message)}};
+$('test').onclick=async()=>{try{const j=await api('/api/admin/report/send-test',{});toast(j.ok?'گزارش آزمایشی فرستاده شد':'ارسال نشد: '+(j.results[0]?j.results[0].error:''))}catch(e){toast(e.message)}};
+function show(t){cur=t;for(const b of document.querySelectorAll('.tabs button'))b.classList.toggle('on',b.dataset.t===t);for(const s of['charts','health','report'])$(s).hidden=s!==t;load()}
+function load(){const f={charts,health,report}[cur];f().catch(e=>{if(e.message!=='ورود مدیر لازم است')toast(e.message)})}
+for(const b of document.querySelectorAll('.tabs button'))b.onclick=()=>show(b.dataset.t);
+setInterval(()=>{if(cur==='charts')load()},5000);setInterval(()=>{if(cur==='health')load()},20000);
+load();
+</script>
+</body>
+</html>

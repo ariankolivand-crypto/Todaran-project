@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: todaran-online-v2
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: todaran-player-data
+          property: connectionString
+databases:
+  - name: todaran-player-data
+    databaseName: todaran_player_data
+    user: todaran_player_data_user
+    plan: free
+    region: frankfurt
