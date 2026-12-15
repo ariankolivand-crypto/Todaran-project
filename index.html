@@ -2628,6 +2628,18 @@ function humanPose(h,o){const set=(n,v)=>{if(v!=null)n.rotation.x=v};for(let i=0
 // پل دسترسی امن برای ماژول آنلاین؛ متغیرهای صحنه داخل closure بازی هستند.
 window.__todaranBridge={
  scene:sc,renderer:rd,makeHuman:mkHuman,ground:gh,gait:humanGait,
+ makeRemoteVehicle(i,color){
+  const index=Number.isInteger(Number(i))&&Number(i)>=0&&Number(i)<CARS.length?Number(i):0;
+  const tint=color!=null&&Number.isInteger(Number(color))&&Number(color)>=0&&Number(color)<=0xffffff?Number(color):CARS[index].c;
+  const v=mk(index,tint);const at=VS.indexOf(v);if(at>=0)VS.splice(at,1);v.v=0;v.st=0;v.own=0;return v;
+ },
+ placeRemoteVehicle(v,x,z,rotation,distance){
+  if(!v||!v.g)return false;v.x=x;v.z=z;v.hd=Number.isFinite(rotation)?rotation:0;placeVehicle(v);
+  const roll=Number.isFinite(distance)?distance:0;if(v._206Exact||v._parsExact){for(const w of v.wh||[])w.rotation.z-=roll/.335;for(const f of v.fr||[])f.rotation.y=v.st||0}else{for(const w of v.wh||[]){if(v._prideExact||v.s?.vip)w.rotation.z+=roll/.33;else w.rotation.x+=roll/.33}for(const f of v.fr||[])f.rotation.y=v.st||0}return true;
+ },
+ removeRemoteVehicle(v){
+  if(!v||!v.g)return;sc.remove(v.g);v.g.traverse(o=>{if(o.geometry&&o.geometry.dispose)o.geometry.dispose()});
+ },
  applyHatchback(v){
   const asset=window.__tdHatchbackAsset;
   if(!asset||!v||v.i!==0||v._realModel)return false;
@@ -6052,7 +6064,7 @@ const old=T.phApp;T.phApp=function(a){old(a);if(a==='home')setTimeout(appHome,0)
  let pid=localStorage.getItem(idKey);
  if(!pid){pid="p-"+Math.random().toString(36).slice(2,11);localStorage.setItem(idKey,pid)}
  const $=id=>document.getElementById(id);
- const remotes=new Map();
+ const remotes=new Map(),pendingPlayers=new Map();
  const panel=document.createElement("div");
  panel.id="todaran-online-panel";
  panel.style.cssText="position:fixed;z-index:100003;top:calc(var(--st) + 170px);right:calc(var(--sr) + 20px);left:auto;bottom:auto;width:min(148px,42vw);box-sizing:border-box;background:#101827ed;color:#fff;border:1px solid #43d9ff;border-radius:10px;padding:5px 6px;font:10px sans-serif;direction:rtl;touch-action:auto;user-select:text;box-shadow:0 3px 12px #0006";
@@ -6061,21 +6073,35 @@ const old=T.phApp;T.phApp=function(a){old(a);if(a==='home')setTimeout(appHome,0)
 
  $("todaran-online-toggle").addEventListener("click",()=>{const body=$("todaran-online-body");body.style.display=body.style.display==="none"?"block":"none"});
  const safeName=v=>String(v||"بازیکن").replace(/[<>]/g,"").slice(0,20);
- function removeRemote(id){const r=remotes.get(id);if(!r)return;try{window.__todaranBridge.scene.remove(r.h.g)}catch(e){}remotes.delete(id);renderList()}
+ function removeRemote(id){const r=remotes.get(String(id));if(!r)return;try{const b=window.__todaranBridge;if(b){b.scene.remove(r.h.g);if(r.car)b.removeRemoteVehicle(r.car)}}catch(e){}remotes.delete(String(id));pendingPlayers.delete(String(id));renderList()}
  function renderList(){const el=$("todaran-player-list");if(!el)return;const names=[];if(socket.connected)names.push(safeName((window.TODARAN_PLAYER_NAME)||"بازیکن")+" (تو)");names.push(...Array.from(remotes.values()).map(r=>safeName(r.name)+(r.vehicle?" 🚗":"")));el.textContent=names.join("، ")||"فعلاً بازیکنی آنلاین نیست"}
  function upsert(data){
-  if(!data||data.id===pid||!Number.isFinite(data.x)||!Number.isFinite(data.z))return;
-  let r=remotes.get(data.id),listChanged=false;
+  if(!data||!data.id||data.id===pid||!Number.isFinite(Number(data.x))||!Number.isFinite(Number(data.z)))return;
+  const b=window.__todaranBridge;
+  if(!b){pendingPlayers.set(String(data.id),data);return}
+  const id=String(data.id);let r=remotes.get(id),listChanged=false;
   if(!r){
-   const b=window.__todaranBridge;if(!b)return;
    const h=b.makeHuman({shirt:0x35b8d4,shirt2:0x17677b,pants:0x263448,hair:0x17131b});
    h.g.scale.setScalar(.96);b.scene.add(h.g);
-   r={h,x:data.x,z:data.z,tx:data.x,tz:data.z,rot:data.rotation||0,trot:data.rotation||0,phase:0,last:performance.now(),vehicle:!!data.vehicle,name:safeName(data.name)};
-   remotes.set(data.id,r);listChanged=true;
+   r={h,car:null,vehicleId:null,x:Number(data.x),z:Number(data.z),tx:Number(data.x),tz:Number(data.z),rot:Number(data.rotation)||0,trot:Number(data.rotation)||0,phase:0,vehicle:false,name:safeName(data.name)};
+   remotes.set(id,r);listChanged=true;
   }
   const nextName=safeName(data.name),nextVehicle=!!data.vehicle;
-  if(r.name!==nextName||r.vehicle!==nextVehicle){r.name=nextName;r.vehicle=nextVehicle;listChanged=true}
-  r.tx=data.x;r.tz=data.z;r.trot=Number(data.rotation)||0;r.last=performance.now();
+  if(r.name!==nextName){r.name=nextName;listChanged=true}
+  r.tx=Number(data.x);r.tz=Number(data.z);r.trot=Number(data.rotation)||0;
+  if(nextVehicle){
+   const vi=Number.isInteger(Number(data.vehicleId))?Number(data.vehicleId):0;
+   if(!r.car||r.vehicleId!==vi){
+    if(r.car)b.removeRemoteVehicle(r.car);
+    r.car=b.makeRemoteVehicle(vi,data.vehicleColor);r.vehicleId=vi;
+   }
+   r.h.g.visible=false;
+   b.placeRemoteVehicle(r.car,r.x,r.z,r.rot);
+  }else{
+   if(r.car){b.removeRemoteVehicle(r.car);r.car=null;r.vehicleId=null}
+   r.h.g.visible=true;
+  }
+  if(r.vehicle!==nextVehicle){r.vehicle=nextVehicle;listChanged=true}
   if(listChanged)renderList();
  }
  socket.on("connect",()=>{$("todaran-net-state").textContent="● تو به سرور متصل هستی";$("todaran-online-count").textContent="آنلاین: ۱";renderList();socket.emit("join",{id:pid,name:safeName((window.TODARAN_PLAYER_NAME)||"بازیکن")});socket.emit("profile:load")});
@@ -6090,23 +6116,29 @@ const old=T.phApp;T.phApp=function(a){old(a);if(a==='home')setTimeout(appHome,0)
  socket.on("chat",m=>{const d=document.createElement("div");d.textContent=safeName(m.name)+": "+String(m.text||"").slice(0,180);$("todaran-chat-log").appendChild(d);$("todaran-chat-log").scrollTop=99999});
  $("todaran-chat-form").addEventListener("submit",e=>{e.preventDefault();const input=$("todaran-chat-input"),v=input.value.trim();if(v){socket.emit("chat",{text:v});input.value=""}});
  // ارسال موقعیت واقعی کاراکتر یا رانندهٔ خودرو؛ رندر بازیکنان دیگر در همان صحنه سه‌بعدی
- let lastSend=0,lastFrame=performance.now();
+ let lastSend=0,lastFrame=performance.now(),lastError=0;
  function sendState(now){
-  const frameDt=Math.min(.05,Math.max(.001,(now-lastFrame)/1000));lastFrame=now;
-  const b=window.__todaranBridge;
-  if(socket.connected&&b&&b.started&&now-lastSend>100){
-   const q=b.vehicle||b.player;
-   if(q&&Number.isFinite(q.x)&&Number.isFinite(q.z)){
-    socket.emit("playerState",{x:q.x,z:q.z,rotation:b.vehicle?b.vehicle.hd:(b.player.rot||0),vehicle:!!b.vehicle,name:safeName(window.TODARAN_PLAYER_NAME||"بازیکن")});
-    lastSend=now;
-   }
-  }
-  for(const r of remotes.values()){
-   r.x+=(r.tx-r.x)*Math.min(1,frameDt*12);r.z+=(r.tz-r.z)*Math.min(1,frameDt*12);
-   const da=Math.atan2(Math.sin(r.trot-r.rot),Math.cos(r.trot-r.rot));r.rot+=da*Math.min(1,frameDt*12);
-   const b=window.__todaranBridge;if(b){r.h.g.position.set(r.x,b.ground(r.x,r.z),r.z);r.h.g.rotation.y=r.rot;r.phase+=dt*5;try{b.gait(r.h,r.phase,Math.min(1,Math.hypot(r.tx-r.x,r.tz-r.z)*2),false,false,false,dt)}catch(e){}}
-  }
   requestAnimationFrame(sendState);
+  const frameDt=Math.min(.05,Math.max(.001,(now-lastFrame)/1000));lastFrame=now;
+  try{
+   const b=window.__todaranBridge;
+   if(!b)return;
+   if(pendingPlayers.size){for(const data of pendingPlayers.values())upsert(data);pendingPlayers.clear()}
+   if(socket.connected&&b.started&&now-lastSend>100){
+    const q=b.vehicle||b.player;
+    if(q&&Number.isFinite(q.x)&&Number.isFinite(q.z)){
+     const color=b.vehicle?.bm?.color?.getHex?.()??b.vehicle?.s?.c??null;
+     socket.emit("playerState",{x:q.x,z:q.z,rotation:b.vehicle?b.vehicle.hd:(b.player.rot||0),vehicle:!!b.vehicle,vehicleId:b.vehicle?b.vehicle.i:0,vehicleColor:color,name:safeName(window.TODARAN_PLAYER_NAME||"بازیکن")});
+     lastSend=now;
+    }
+   }
+   for(const r of remotes.values()){
+    r.x+=(r.tx-r.x)*Math.min(1,frameDt*12);r.z+=(r.tz-r.z)*Math.min(1,frameDt*12);
+    const da=Math.atan2(Math.sin(r.trot-r.rot),Math.cos(r.trot-r.rot));r.rot+=da*Math.min(1,frameDt*12);
+    if(r.vehicle&&r.car){const dx=r.x-(r.px??r.x),dz=r.z-(r.pz??r.z);r.px=r.x;r.pz=r.z;b.placeRemoteVehicle(r.car,r.x,r.z,r.rot,Math.hypot(dx,dz));}
+    else{r.h.g.position.set(r.x,b.ground(r.x,r.z),r.z);r.h.g.rotation.y=r.rot;r.phase+=frameDt*5;try{b.gait(r.h,r.phase,Math.min(1,Math.hypot(r.tx-r.x,r.tz-r.z)*2),false,false,false,frameDt)}catch(e){}}
+   }
+  }catch(e){if(now-lastError>5000){lastError=now;console.warn("Todaran multiplayer frame recovered:",e)}}
  }
  requestAnimationFrame(sendState);
  // ذخیرهٔ اصلی بازی روی دستگاه باقی می‌ماند؛ این کپی سرور فقط برای نشست فعال است.

@@ -284,7 +284,9 @@ io.on("connection",socket=>{
   const now=Date.now();if(now-(socket.data.lastState||0)<70)return;socket.data.lastState=now;
   const x=Number(data.x),z=Number(data.z),rotation=Number(data.rotation);
   if(!Number.isFinite(x)||!Number.isFinite(z)||Math.abs(x)>10000||Math.abs(z)>10000)return;
-  p.x=x;p.z=z;p.rotation=Number.isFinite(rotation)?rotation:0;p.vehicle=!!data.vehicle;p.name=cleanName(data.name||p.name);p.updatedAt=now;
+  p.x=x;p.z=z;p.rotation=Number.isFinite(rotation)?rotation:0;p.vehicle=!!data.vehicle;
+  const vehicleId=Number(data.vehicleId);p.vehicleId=p.vehicle&&Number.isInteger(vehicleId)&&VEHICLE_CATALOG.some(v=>v.id===vehicleId)?vehicleId:0;
+  const vehicleColor=Number(data.vehicleColor);p.vehicleColor=Number.isInteger(vehicleColor)&&vehicleColor>=0&&vehicleColor<=0xffffff?vehicleColor:null;p.updatedAt=now;
   socket.broadcast.emit("playerMoved",p);
  });
  socket.on("move",data=>{
