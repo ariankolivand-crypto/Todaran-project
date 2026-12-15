@@ -2630,11 +2630,12 @@ window.__todaranBridge={
  scene:sc,renderer:rd,makeHuman:mkHuman,ground:gh,gait:humanGait,
  makeRemoteVehicle(i,color){
   const index=Number.isInteger(Number(i))&&Number(i)>=0&&Number(i)<CARS.length?Number(i):0;
-  const tint=Number.isInteger(Number(color))&&Number(color)>=0&&Number(color)<=0xffffff?Number(color):CARS[index].c;
+  const tint=color!=null&&Number.isInteger(Number(color))&&Number(color)>=0&&Number(color)<=0xffffff?Number(color):CARS[index].c;
   const v=mk(index,tint);const at=VS.indexOf(v);if(at>=0)VS.splice(at,1);v.v=0;v.st=0;v.own=0;return v;
  },
- placeRemoteVehicle(v,x,z,rotation){
-  if(!v||!v.g)return false;v.x=x;v.z=z;v.hd=Number.isFinite(rotation)?rotation:0;placeVehicle(v);return true;
+ placeRemoteVehicle(v,x,z,rotation,distance){
+  if(!v||!v.g)return false;v.x=x;v.z=z;v.hd=Number.isFinite(rotation)?rotation:0;placeVehicle(v);
+  const roll=Number.isFinite(distance)?distance:0;if(v._206Exact||v._parsExact){for(const w of v.wh||[])w.rotation.z-=roll/.335;for(const f of v.fr||[])f.rotation.y=v.st||0}else{for(const w of v.wh||[]){if(v._prideExact||v.s?.vip)w.rotation.z+=roll/.33;else w.rotation.x+=roll/.33}for(const f of v.fr||[])f.rotation.y=v.st||0}return true;
  },
  removeRemoteVehicle(v){
   if(!v||!v.g)return;sc.remove(v.g);v.g.traverse(o=>{if(o.geometry&&o.geometry.dispose)o.geometry.dispose()});
@@ -6134,7 +6135,7 @@ const old=T.phApp;T.phApp=function(a){old(a);if(a==='home')setTimeout(appHome,0)
    for(const r of remotes.values()){
     r.x+=(r.tx-r.x)*Math.min(1,frameDt*12);r.z+=(r.tz-r.z)*Math.min(1,frameDt*12);
     const da=Math.atan2(Math.sin(r.trot-r.rot),Math.cos(r.trot-r.rot));r.rot+=da*Math.min(1,frameDt*12);
-    if(r.vehicle&&r.car)b.placeRemoteVehicle(r.car,r.x,r.z,r.rot);
+    if(r.vehicle&&r.car){const dx=r.x-(r.px??r.x),dz=r.z-(r.pz??r.z);r.px=r.x;r.pz=r.z;b.placeRemoteVehicle(r.car,r.x,r.z,r.rot,Math.hypot(dx,dz));}
     else{r.h.g.position.set(r.x,b.ground(r.x,r.z),r.z);r.h.g.rotation.y=r.rot;r.phase+=frameDt*5;try{b.gait(r.h,r.phase,Math.min(1,Math.hypot(r.tx-r.x,r.tz-r.z)*2),false,false,false,frameDt)}catch(e){}}
    }
   }catch(e){if(now-lastError>5000){lastError=now;console.warn("Todaran multiplayer frame recovered:",e)}}
