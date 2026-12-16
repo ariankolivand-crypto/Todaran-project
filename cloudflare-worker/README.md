@@ -10,11 +10,12 @@ The Worker does not replace or modify the Node.js game server on Render.
 
 ## Public URL
 
-After deployment, the Worker should be available at:
+The deployed Worker name is `todaran-project2` and the account subdomain is `ariankolivand`.
 
-`https://todaran-project.ariankolivand.workers.dev`
+- Game: https://todaran-project2.ariankolivand.workers.dev
+- Health check: https://todaran-project2.ariankolivand.workers.dev/health
 
-Check the origin health endpoint at `/health`. A successful response should contain `ok: true` and `service: "todaran-online"`.
+The origin service is https://todaran-online-v2.onrender.com.
 
 ## Important
 
