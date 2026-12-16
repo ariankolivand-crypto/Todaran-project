@@ -6059,7 +6059,7 @@ const old=T.phApp;T.phApp=function(a){old(a);if(a==='home')setTimeout(appHome,0)
 (()=> {
  "use strict";
  if(typeof window.io!=="function") return;
- const socket=window.io("",{transports:["polling","websocket"],upgrade:true,reconnection:true,reconnectionAttempts:Infinity,reconnectionDelay:1000,reconnectionDelayMax:10000,timeout:20000,autoConnect:true});
+ const socket=window.io("/",{transports:["polling","websocket"],upgrade:true,reconnection:true,reconnectionAttempts:Infinity,reconnectionDelay:1000,reconnectionDelayMax:10000,timeout:20000,autoConnect:true});
  const idKey="todaran-online-id";
  let pid=localStorage.getItem(idKey);
  if(!pid){pid="p-"+Math.random().toString(36).slice(2,11);localStorage.setItem(idKey,pid)}
